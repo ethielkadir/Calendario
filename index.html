@@ -600,7 +600,7 @@ body{background-attachment:fixed}
     {title:'Just the Way You Are',artist:'Bruno Mars'}
   ];
   const DEFAULT = JSON.parse(document.getElementById('calendar-data').textContent);
-  let data = structuredClone(DEFAULT);
+  let data = JSON.parse(JSON.stringify(DEFAULT));
   // Solo marca 'abierto' cuando la persona realmente entra en la sorpresa.
   let visitedDays = [];
   try {
