@@ -408,7 +408,7 @@ body{background-attachment:fixed}
           <div class="eyebrow">30 días · 30 pequeños detalles</div>
           <h1>Un diciembre<br>para nosotros</h1>
           <p class="subtitle">Un detallito cada día para recordarte lo mucho que te quiero. Abre una puertita por día… lo bonito también se disfruta poquito a poquito. ❤️</p>
-          <div class="hero-note"><span>🎁</span><span>Comienza el <b>1 de diciembre</b> · Una sorpresa nueva cada día</span></div>
+          <div class="hero-note"><span>🎁</span><span>Desde el <b>1 de diciembre</b> · Una sorpresa nueva cada día</span></div>
         </header>
         <div class="progress-wrap">
           <div class="progress-top"><span id="progressText">1 de 30 sorpresas disponibles</span><span id="dateText">Un día a la vez ♥</span></div>
@@ -635,43 +635,18 @@ body{background-attachment:fixed}
   let toastTimer;
   const icons = ['✦','❄','♡','✧','🎁','☆','❋','♥','✷','🎄'];
 
-  // Fecha oficial sincronizada por Internet: no depende del reloj configurado en el dispositivo.
-  // Se usa la fecha civil de Panamá (UTC-5), que es la zona acordada para este calendario.
-  let trustedGlobalDate = null;
-  let globalTimeSynced = false;
+  // Fecha civil de Panamá: usa el reloj del dispositivo con la zona horaria explícita.
+  // Evita que APIs externas con una fecha atrasada bloqueen las puertas del calendario.
   function panamaToday(){
-    if(trustedGlobalDate) return trustedGlobalDate;
-    const parts = new Intl.DateTimeFormat('en-US',{timeZone:'America/Panama',year:'numeric',month:'2-digit',day:'2-digit'}).formatToParts(new Date());
+    const parts = new Intl.DateTimeFormat('en-US',{
+      timeZone:'America/Panama',
+      year:'numeric',
+      month:'2-digit',
+      day:'2-digit'
+    }).formatToParts(new Date());
     const p = {};
     parts.forEach(part => { p[part.type] = part.value; });
     return `${p.year}-${p.month}-${p.day}`;
-  }
-  async function syncGlobalTime(){
-    const endpoints = [
-      'https://timeapi.io/api/Time/current/zone?timeZone=America%2FPanama',
-      'https://worldtimeapi.org/api/timezone/America/Panama'
-    ];
-    for(const endpoint of endpoints){
-      try{
-        const controller = new AbortController();
-        const timeout = setTimeout(()=>controller.abort(),6500);
-        const response = await fetch(endpoint,{cache:'no-store',signal:controller.signal,mode:'cors'});
-        clearTimeout(timeout);
-        if(!response.ok) continue;
-        const result = await response.json();
-        const stamp = result.dateTime || result.datetime || result.utc_datetime;
-        if(!stamp) continue;
-        const match = String(stamp).match(/^(\d{4}-\d{2}-\d{2})/);
-        if(match){
-          trustedGlobalDate = match[1];
-          globalTimeSynced = true;
-          render();
-          return true;
-        }
-      }catch(error){ /* Si un proveedor no responde, probamos el siguiente. */ }
-    }
-    // Sin conexión o si el navegador bloquea las APIs, se conserva el cálculo local como respaldo.
-    return false;
   }
   function addDays(iso, n){
     const [y,m,d] = iso.split('-').map(Number);
@@ -887,11 +862,10 @@ body{background-attachment:fixed}
   [overlay,editorOverlay].forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeOverlay(el)}));
   document.addEventListener('keydown',e=>{if(e.key==='Escape'){closeOverlay(overlay);closeOverlay(editorOverlay)}});
   render();
-  // Sincroniza con una fuente horaria de Internet al abrir y vuelve a comprobar periódicamente.
-  // Así, aunque el reloj del dispositivo esté mal configurado, las puertas usan la fecha real.
-  syncGlobalTime();
-  setInterval(syncGlobalTime,60000);
+  // Refresca el estado al abrir, regresar a la pestaña y periódicamente.
   setInterval(render,30000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden) render();});
+  window.addEventListener('pageshow',render);
 })();
 </script>
 
