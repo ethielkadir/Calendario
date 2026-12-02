@@ -622,7 +622,7 @@ body{background-attachment:fixed}
   } catch(e) { visitedDays = []; }
   try {
     const saved = localStorage.getItem('adviento-romantico-2026');
-    if (saved) data = {...data, ...JSON.parse(saved)};
+    if (saved) data = {...data, ...JSON.parse(saved), startDate: DEFAULT.startDate};
   } catch(e) { /* El calendario funciona también si el navegador bloquea el almacenamiento local. */ }
 
   const gridLeft = document.getElementById('calendarGridLeft');
@@ -635,8 +635,7 @@ body{background-attachment:fixed}
   let toastTimer;
   const icons = ['✦','❄','♡','✧','🎁','☆','❋','♥','✷','🎄'];
 
-  // Fecha civil de Panamá: usa el reloj del dispositivo con la zona horaria explícita.
-  // Evita que APIs externas con una fecha atrasada bloqueen las puertas del calendario.
+  // Fecha fija EST (UTC-5): evita depender de la zona del dispositivo o de servicios externos.
   function estToday(){
     // Eastern Standard Time fijo (EST, UTC-5), sin cambio estacional a EDT.
     const estNow = new Date(Date.now() - 5 * 60 * 60 * 1000);
