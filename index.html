@@ -637,16 +637,13 @@ body{background-attachment:fixed}
 
   // Fecha civil de Panamá: usa el reloj del dispositivo con la zona horaria explícita.
   // Evita que APIs externas con una fecha atrasada bloqueen las puertas del calendario.
-  function panamaToday(){
-    const parts = new Intl.DateTimeFormat('en-US',{
-      timeZone:'America/Panama',
-      year:'numeric',
-      month:'2-digit',
-      day:'2-digit'
-    }).formatToParts(new Date());
-    const p = {};
-    parts.forEach(part => { p[part.type] = part.value; });
-    return `${p.year}-${p.month}-${p.day}`;
+  function estToday(){
+    // Eastern Standard Time fijo (EST, UTC-5), sin cambio estacional a EDT.
+    const estNow = new Date(Date.now() - 5 * 60 * 60 * 1000);
+    const year = estNow.getUTCFullYear();
+    const month = String(estNow.getUTCMonth() + 1).padStart(2,'0');
+    const day = String(estNow.getUTCDate()).padStart(2,'0');
+    return `${year}-${month}-${day}`;
   }
   function addDays(iso, n){
     const [y,m,d] = iso.split('-').map(Number);
@@ -658,7 +655,7 @@ body{background-attachment:fixed}
     return new Intl.DateTimeFormat('es-PA',{day:'numeric',month:'long',timeZone:'UTC'}).format(new Date(Date.UTC(y,m-1,d)));
   }
   function unlockedDayCount(){
-    const today=panamaToday(); let count=0;
+    const today=estToday(); let count=0;
     for(let i=0;i<30;i++) if(addDays(data.startDate,i)<=today) count++;
     return Math.max(0,Math.min(30,count));
   }
@@ -667,7 +664,7 @@ body{background-attachment:fixed}
     toastTimer=setTimeout(()=>toast.classList.remove('show'),2600);
   }
   function render(){
-    const today=panamaToday(); const count=unlockedDayCount();
+    const today=estToday(); const count=unlockedDayCount();
     gridLeft.innerHTML='';gridRight.innerHTML='';
     for(let i=1;i<=30;i++){
       const iso=addDays(data.startDate,i-1), available=iso<=today, isSpecial=i===SPECIAL_DAY;
