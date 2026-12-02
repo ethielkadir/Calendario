@@ -852,7 +852,8 @@ body{background-attachment:fixed}
   }
   document.getElementById('closeReveal').addEventListener('click',()=>closeOverlay(overlay));
   document.getElementById('closeEditor').addEventListener('click',()=>closeOverlay(editorOverlay));
-  document.getElementById('editLink').addEventListener('click',openEditor);
+  const editLinkButton=document.getElementById('editLink');
+  if(editLinkButton) editLinkButton.addEventListener('click',openEditor);
   document.getElementById('saveLocal').addEventListener('click',saveLocal);
   document.getElementById('saveDownload').addEventListener('click',downloadPersonalized);
   [overlay,editorOverlay].forEach(el=>el.addEventListener('click',e=>{if(e.target===el)closeOverlay(el)}));
